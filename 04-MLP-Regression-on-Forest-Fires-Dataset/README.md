@@ -42,3 +42,4 @@ Three combinations of activation functions, loss functions, and optimizers were 
 Among the three configurations, **Type 1 (Tanh + MSE + Adam)** achieved the best overall performance, with the lowest test MAE and MSE and the highest R² score.
 
 The results indicate that predicting burned area is challenging due to the highly skewed target distribution, the large number of zero values, and the relatively small dataset size.
+The available meteorological and spatial features may not fully capture the factors influencing the final burned area.
