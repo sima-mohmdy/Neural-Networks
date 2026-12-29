@@ -3,102 +3,131 @@
 
 ## Overview
 
-This project explores Generative Adversarial Networks (GANs) through the implementation of two models: a Simple GAN and a Deep Convolutional GAN (DCGAN).
+This project explores Generative Adversarial Networks (GANs) using the Fashion-MNIST dataset. It implements and compares two architectures:
 
-The main objective is to understand how GANs generate synthetic images from random noise and how convolutional layers can improve the quality and diversity of generated images.
+- **Simple GAN:** Uses fully connected (Dense) layers to generate synthetic fashion images.
+- **Deep Convolutional GAN (DCGAN):** Uses convolutional and transposed convolutional layers to improve image generation.
+
+The main objective is to understand the adversarial training process and investigate how convolutional architectures affect the quality and diversity of generated images.
 
 ## Dataset
 
-The project uses the **Fashion-MNIST** dataset, which contains 70,000 grayscale images of clothing items.
+The project uses the **Fashion-MNIST** dataset, which contains 70,000 grayscale images of clothing items across 10 categories.
 
-- Image size: 28 × 28 pixels
-- Number of training images: 60,000
-- Number of test images: 10,000
-- Number of classes: 10
+- Training images: 60,000
+- Test images: 10,000
+- Image dimensions: 28 × 28 pixels
+- Number of channels: 1
+- Pixel value range after preprocessing: [-1, 1]
 
-Only the training images are used for GAN training. The images are reshaped to `(28, 28, 1)` and normalized to the range `[-1, 1]`.
+The training images are reshaped to `(28, 28, 1)` and normalized to the range `[-1, 1]`.
+
+The labels are removed because the GAN models learn from images without using class labels.
 
 ## Models
 
 ### 1. Simple GAN
 
-The first model uses fully connected (Dense) layers in both the Generator and Discriminator.
+The Simple GAN consists of two fully connected neural networks.
 
 **Generator:**
-- Dense layers with 512, 256, and 128 units
-- LeakyReLU activation
-- Batch Normalization
-- Output reshaped to 28 × 28 × 1
+- Dense layers with 512, 256, and 128 units.
+- LeakyReLU activation.
+- Batch Normalization.
+- A final Dense layer with 784 units.
+- Reshape layer to produce 28 × 28 × 1 images.
 
 **Discriminator:**
-- Dense layers with 256, 128, and 64 units
-- LeakyReLU activation
-- Dropout layers
-- Sigmoid output for binary classification
+- Dense layers with 256, 128, and 64 units.
+- LeakyReLU activation.
+- Dropout layers (0.5).
+- Sigmoid output for binary classification.
 
-**Training configuration:**
-- Epochs: 30
-- Batch size: 100
-- Latent dimension: 100
-- Optimizer: Adam
-- Loss function: Binary Cross-Entropy
+**Training Configuration:**
 
-The Generator learns to produce synthetic fashion images from random noise, while the Discriminator attempts to distinguish real images from generated ones.
+| Parameter | Value |
+|---|---|
+| Epochs | 30 |
+| Batch Size | 100 |
+| Latent Dimension | 100 |
+| Optimizer | Adam |
+| Loss Function | Binary Cross-Entropy |
+
+The Generator learns to create synthetic images from random noise, while the Discriminator distinguishes between real and generated images.
 
 ### 2. Deep Convolutional GAN (DCGAN)
 
-The second model uses convolutional layers to capture spatial features and improve image generation.
+DCGAN replaces fully connected image-processing layers with convolutional operations to capture spatial features more effectively.
 
 **Generator:**
-- Dense layer followed by reshaping to 7 × 7 × 128
-- Batch Normalization
-- Transposed convolutional layers
-- Tanh output activation
+- Dense layer with 7 × 7 × 128 units.
+- Reshape layer to `(7, 7, 128)`.
+- Batch Normalization.
+- Transposed convolutional layers with 64 and 1 filters.
+- ReLU and Tanh activations.
 
 **Discriminator:**
-- Convolutional layers with 64 and 128 filters
-- LeakyReLU activation
-- Dropout layers
-- Flatten layer
-- Sigmoid output
+- Convolutional layers with 64 and 128 filters.
+- LeakyReLU activation.
+- Dropout layers (0.5).
+- Flatten layer.
+- Sigmoid output for binary classification.
 
-**Training configuration:**
-- Epochs: 150
-- Batch size: 100
-- Latent dimension: 100
-- Optimizer: Adam
-- Loss function: Binary Cross-Entropy
+**Training Configuration:**
+
+| Parameter | Value |
+|---|---|
+| Epochs | 150 |
+| Batch Size | 100 |
+| Latent Dimension | 100 |
+| Optimizer | Adam |
+| Loss Function | Binary Cross-Entropy |
+
+Both networks are trained adversarially: the Discriminator learns to identify real and generated images, while the Generator learns to produce images that can fool the Discriminator.
 
 ## Implementation
 
 The notebook covers the following steps:
 
-1. Loading and preprocessing the Fashion-MNIST dataset.
-2. Building the Generator and Discriminator networks.
-3. Combining the two networks into a GAN.
-4. Training the Discriminator on real and generated images.
-5. Training the Generator to produce images that can fool the Discriminator.
-6. Generating and visualizing synthetic images from random noise.
-7. Comparing the Simple GAN and DCGAN architectures.
+1. Loading and preprocessing Fashion-MNIST.
+2. Visualizing the dataset.
+3. Building the Generator and Discriminator for the Simple GAN.
+4. Combining the networks into a GAN model.
+5. Training the Simple GAN and generating images from random noise.
+6. Observing the limitations of the Simple GAN, including reduced output diversity.
+7. Building the convolutional Generator and Discriminator for DCGAN.
+8. Training DCGAN for 150 epochs.
+9. Generating and visualizing synthetic images.
+10. Comparing the generated outputs of both architectures.
 
-## Results
+## Results and Observations
 
-The project visualizes images generated by both models using random noise as input.
+### Simple GAN
 
-The Simple GAN demonstrates the basic adversarial training process. DCGAN introduces convolutional layers to improve the learning of image features and the diversity of generated samples.
+The Simple GAN was trained for 30 epochs. The generated images show that the model can learn basic patterns from the Fashion-MNIST dataset.
 
-Generated image samples are presented in the notebook.
+However, the generated samples tend to become very similar, with a noticeable lack of variation. This behavior illustrates a common GAN training problem known as **Mode Collapse**.
 
-## Requirements
+### DCGAN
+
+DCGAN was trained for 150 epochs using convolutional and transposed convolutional layers.
+
+Compared with the Simple GAN, the generated samples show improved variation across the output images. The convolutional architecture helps the Generator learn spatial features and reduces the tendency to generate only one type of image.
+
+The notebook includes visual comparisons between real Fashion-MNIST images and synthetic images generated by both models.
+
+## Technologies and Libraries
 
 - Python
+- TensorFlow
+- Keras
 - NumPy
 - Pandas
 - Matplotlib
-- TensorFlow
-- Keras
 
 ## References
 
 - [Generative Adversarial Nets (2014)](https://arxiv.org/abs/1406.2661)
 - [Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks (2015)](https://arxiv.org/abs/1511.06434)
+- [Improved Training of Wasserstein GANs (2017)](https://arxiv.org/abs/1704.00028)
+- [Understanding Generative Adversarial Networks](https://towardsdatascience.com/understanding-generative-adversarial-networks-gans-cd6e4651a29)
